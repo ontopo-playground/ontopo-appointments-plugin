@@ -1,0 +1,23 @@
+{
+  "name": "ontopo-appointments",
+  "version": "0.1.0",
+  "description": "Ontopo Appointments for Claude: the Appointments MCP server and a front-desk skill for running a barber shop, a salon or a similar place by text — the calendar, working hours and time off, booking and moving appointments, customers, WhatsApp conversations, closing the day and the place's setup.",
+  "author": {
+    "name": "Ontopo",
+    "url": "https://ontopo.com"
+  },
+  "homepage": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
+  "repository": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": "./.mcp.json",
+  "keywords": [
+    "ontopo",
+    "appointments",
+    "barber",
+    "salon",
+    "booking",
+    "mcp",
+    "whatsapp"
+  ]
+}

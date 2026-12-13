@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ontopo-appointments": {
+      "type": "http",
+      "url": "https://HOSTED-ADDRESS-NOT-SET.invalid/mcp"
+    }
+  }
+}

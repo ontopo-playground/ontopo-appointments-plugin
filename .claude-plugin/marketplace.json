@@ -1,0 +1,17 @@
+{
+  "name": "ontopo-playground",
+  "owner": {
+    "name": "Ontopo"
+  },
+  "metadata": {
+    "description": "Ontopo plugins for Claude Code and Codex"
+  },
+  "plugins": [
+    {
+      "name": "ontopo-appointments",
+      "description": "The Ontopo Appointments MCP server plus the front-desk skill: run a barber shop or a salon from the agent.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

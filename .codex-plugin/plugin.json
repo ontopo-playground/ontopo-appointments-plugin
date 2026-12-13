@@ -1,0 +1,40 @@
+{
+  "name": "ontopo-appointments",
+  "version": "0.1.0",
+  "description": "Run a barber shop, a salon or a similar place with Ontopo Appointments: the calendar, working hours, booking, customers, WhatsApp conversations, closing the day and setup.",
+  "author": {
+    "name": "Ontopo",
+    "url": "https://ontopo.com"
+  },
+  "homepage": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
+  "repository": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
+  "keywords": [
+    "ontopo",
+    "appointments",
+    "barber",
+    "salon",
+    "booking",
+    "mcp",
+    "whatsapp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Ontopo Appointments",
+    "shortDescription": "Run a shop's appointments from Codex",
+    "longDescription": "The Ontopo Appointments MCP server and a front-desk skill. See the day, find a free time and book it, move or cancel an appointment, answer requests, take time off the calendar, look up a customer, answer WhatsApp messages within the rules, mark visits done and read the numbers. For an owner it also sets up services, staff, opening hours and booking rules. The agent signs in as you and acts with your role.",
+    "developerName": "Ontopo",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
+    "defaultPrompt": [
+      "What does today look like, and what is waiting for me?",
+      "Book a haircut for a new customer tomorrow afternoon with whoever is free.",
+      "I'm off next Thursday. Who is booked with me that day?",
+      "Who wrote to us and has not been answered?"
+    ]
+  }
+}
