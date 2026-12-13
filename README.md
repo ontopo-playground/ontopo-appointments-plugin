@@ -4,11 +4,9 @@ Run a barber shop, a hair or nail salon, cosmetics or a spa from your AI agent: 
 
 The plugin bundles:
 
-- **The Ontopo Appointments MCP server** (hosted).
+- **The Ontopo Appointments MCP server** (hosted): `https://appointments-production-9c289168.up.railway.app/mcp`
 - **The `appointments-front-desk` skill**: the rules the backend enforces and which tool fits which job, so the agent gets it right the first time.
 - **`/appointments-test`** (Claude Code): walks through every tool and reports what worked.
-
-> **The hosted server is not deployed yet.** `.mcp.json` holds a stand-in address. After the first deploy of `ontopo-playground/ontopo-appointments`, put its address there (`https://<host>/mcp`), in this README, and bump the version. Until then, use the local server: see `mcp/README.md` in that repo.
 
 Access is invite only. The first time a tool is used, the agent opens the Appointments app in your browser: sign in, read what it asks for and choose **Connect**. The agent then works as you, with your role, in every place you work in. "Connected agents" in the app's user menu shows it and disconnects it.
 
@@ -37,7 +35,7 @@ Sign in when Codex asks, or run `codex mcp login ontopo-appointments`.
 
 ## Claude (web and desktop) and ChatGPT
 
-These clients take the server, not the plugin. Add a custom connector with the server's address and choose **Connect**. The skill isn't loaded there; the tools' own descriptions carry the rules.
+These clients take the server, not the plugin. Add a custom connector with the URL `https://appointments-production-9c289168.up.railway.app/mcp` and choose **Connect**. The skill isn't loaded there; the tools' own descriptions carry the rules.
 
 ## Layout
 

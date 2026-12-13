@@ -2,7 +2,7 @@
   "mcpServers": {
     "ontopo-appointments": {
       "type": "http",
-      "url": "https://HOSTED-ADDRESS-NOT-SET.invalid/mcp"
+      "url": "https://appointments-production-9c289168.up.railway.app/mcp"
     }
   }
 }
