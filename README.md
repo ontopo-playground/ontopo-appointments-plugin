@@ -1,10 +1,10 @@
-# Ontopo Appointments plugin
+# Spots Appointments plugin
 
 Run a barber shop, a hair or nail salon, cosmetics or a spa from your AI agent: see the day, find a free time and book it, move or cancel an appointment, answer a customer's request, take a day off the calendar, look up a customer, answer WhatsApp messages, mark visits done and read the numbers. For an owner, the agent also sets up services, staff, opening hours and booking rules.
 
 The plugin bundles:
 
-- **The Ontopo Appointments MCP server** (hosted): `https://appointments-production-9c289168.up.railway.app/mcp`
+- **The Spots Appointments MCP server** (hosted): `https://appointments-production-9c289168.up.railway.app/mcp`
 - **The `appointments-front-desk` skill**: the rules the backend enforces and which tool fits which job, so the agent gets it right the first time.
 - **`/appointments-test`** (Claude Code): walks through every tool and reports what worked.
 

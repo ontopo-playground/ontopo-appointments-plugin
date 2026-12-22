@@ -1,9 +1,9 @@
 {
   "name": "ontopo-appointments",
-  "version": "0.1.1",
-  "description": "Run a barber shop, a salon or a similar place with Ontopo Appointments: the calendar, working hours, booking, customers, WhatsApp conversations, closing the day and setup.",
+  "version": "0.2.0",
+  "description": "Run a barber shop, a salon or a similar place with Spots Appointments: the calendar, working hours, booking, customers, WhatsApp conversations, closing the day and setup.",
   "author": {
-    "name": "Ontopo",
+    "name": "Spots",
     "url": "https://ontopo.com"
   },
   "homepage": "https://github.com/ontopo-playground/ontopo-appointments-plugin",
@@ -20,10 +20,10 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Ontopo Appointments",
+    "displayName": "Spots Appointments",
     "shortDescription": "Run a shop's appointments from Codex",
-    "longDescription": "The Ontopo Appointments MCP server and a front-desk skill. See the day, find a free time and book it, move or cancel an appointment, answer requests, take time off the calendar, look up a customer, answer WhatsApp messages within the rules, mark visits done and read the numbers. For an owner it also sets up services, staff, opening hours and booking rules. The agent signs in as you and acts with your role.",
-    "developerName": "Ontopo",
+    "longDescription": "The Spots Appointments MCP server and a front-desk skill. See the day, find a free time and book it, move or cancel an appointment, answer requests, take time off the calendar, look up a customer, answer WhatsApp messages within the rules, mark visits done and read the numbers. For an owner it also sets up services, staff, opening hours and booking rules. The agent signs in as you and acts with your role.",
+    "developerName": "Spots",
     "category": "Productivity",
     "capabilities": [
       "Read",
