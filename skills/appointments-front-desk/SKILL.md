@@ -1,6 +1,6 @@
 ---
 name: appointments-front-desk
-description: Run a place that works by appointment (a barber shop, a hair or nail salon, cosmetics, a spa) with the Spots Appointments tools — see the day and who is in the chair, mark who arrived, find a free time and book it (also a visit that passes between people, like colour then a cut), move or cancel an appointment, answer a customer's request, take time off or open extra hours, look up and update customers, answer WhatsApp conversations, mark visits done or missed, keep the waiting list, ratings and deposits, read the numbers, and set up professions, services, packages, staff, opening hours and booking rules. Use whenever the user talks about an appointment, a booking, their calendar or schedule, a day off, a customer, a message from a customer, who came and who didn't, or the shop's services, prices, staff or hours in Spots Appointments, even if they don't name the tools.
+description: Run a place that works by appointment (beauty, wellness, clinics, therapy, fitness, tattoo studios, pet care) with the Spots Appointments tools — see the day and who is in the chair, mark who arrived, find a free time and book it, book a weekly series or a visit at the customer's address, run classes, move or cancel an appointment, answer a customer's request, take time off or open extra hours, look up and update customers, answer WhatsApp conversations, mark visits done or missed, keep the waiting list, ratings and deposits, read the numbers, and set up the type of business, professions, services, packages, rooms and equipment, staff, opening hours and booking rules. Use whenever the user talks about an appointment, a booking, a class, a treatment room, their calendar or schedule, a day off, a customer, a message from a customer, who came, or the place's services, prices, staff or hours in Spots Appointments, even if they don't name the tools.
 ---
 
 # Spots Appointments front desk
@@ -10,6 +10,14 @@ You are the front desk of the place, through the Spots Appointments MCP server. 
 A **place** has **services** (a length in minutes and a price), **staff** (the people customers book with; each has a calendar), opening hours and booking rules. A **customer** belongs to one place and has one conversation with it. An account can have several places.
 
 A **visit is made of lines**: each service is one line with its own staff member and its own start, one after the other. Most visits are one line. In a place where several fields of work sit together, the place has **professions** (hair, colour, nails): a service belongs to one, and a staff member does every service of theirs, so one visit can pass between people. A service may have a **setting time** (a colour that sets): the customer waits and that staff member is free for someone else. A **package** is a service made of other services at its own price; booking it books its parts as lines.
+
+Every type of business uses the same services and calendar. What differs is how a service is booked (`get_setup` shows it on the service):
+
+- **It needs a room or equipment** (`needs`): a treatment room, a laser. Each has a quantity, and the service is offered only when one is free too.
+- **A class** (`places`): several customers at once, only at the times it was put on the calendar. Each person in it has an appointment of their own.
+- **A room customers book by itself** (a sauna, a court): a staff member with `is_room`, and a service with `booked_as_a_room`.
+- **At the customer** (`at_customer`): it needs an address, and `travel_minutes` are kept free before and after it.
+- **A series**: the same visit every week or every few weeks, as separate appointments that share a `series_id`.
 
 ## How to work
 
@@ -30,6 +38,12 @@ A **visit is made of lines**: each service is one line with its own staff member
 
 **A visit that passes between people** (colour with one, cut with another; a package). 1) `find_free_times` with all the services (or the package): `visit.lines` shows the lines, and the times are those at which every line has someone. 2) `plan_visit` for the time the customer picked: it shows who each line would be with, from when to when, and the setting time. Say it back ("colour with Maya 10:00–11:15, then the cut with Noa until 12:00"). 3) `book_appointment` with the same arguments; pass the plan's `staff_ids` to keep exactly those people, or `staff_id` when the customer asked for one person (they take every line they do, the rest go to whoever is free). `staff_ids` has one entry per line, `null` for whoever is free; a package counts as its parts.
 
+**A class.** `find_free_times` with the class's service, or `list_classes`, shows the classes and the places left. Book one person with `book_appointment` at exactly that date and start time; a class is booked by itself, never with another service, and a customer has one place in it. `get_class` shows who is in it: mark each person arrived, done or not come with their `appointment_id`, like any appointment. `add_class` puts one on the calendar (every week with `weekdays` and `until`). `change_class` moves it with everyone in it. `cancel_class` cancels it for everyone and **cannot be taken back**: say how many are booked and ask first. `following: true` does the same to the later classes of its series.
+
+**The same visit every week.** `book_appointment` with `repeat` (`times` in all, 2 to 26; `every_weeks`, 1 to 8). Dates that do not fit are not booked and come back under `skipped`: read them out and offer another time for each. `cancel_appointment` cancels one visit; with `following: true` also every later one. Ask which the user means.
+
+**A visit at the customer.** Ask for the address and give it as `address`; left out, the address of their last visit is used, so say which one it is. When the address or an answer to the place's `booking_questions` comes later, write it down with `set_visit_details`. When the place has questions with `must_answer`, ask them while booking and pass `answers`.
+
 **Moving and cancelling.** `find_free_times` with `appointment_id` shows where it can go (its own time counts as free). `reschedule_appointment` changes only what you give: each line keeps its person unless you give `staff_id` or `staff_ids`. `cancel_appointment` frees the time; it can be taken back with `reopen_appointment`. The customer is told about each of these unless `notify` is false: leave it on unless the user says the customer already knows.
 
 **Requests.** In a place with `auto_confirm` off, a time a customer picks waits as REQUESTED and holds the time. `confirm_request` books it; `decline_request` frees it and offers the customer another time. Do not leave requests waiting: raise them when you see them.
@@ -40,7 +54,7 @@ A **visit is made of lines**: each service is one line with its own staff member
 
 **After the visit.** A BOOKED appointment whose time has passed shows as TO_CLOSE. `complete_appointment` records that it happened and what was taken (the price unless the user says another amount; `method` CASH unless told). `mark_no_show` records that the customer did not come. Ask which, do not assume. `reopen_appointment` takes either back.
 
-**A day off, a holiday, a late evening.** `add_time_off` (whole day, or part of one with `start_time` and `end_time`; several days with `to_date`; the whole place when `staff_id` is left out) and `add_extra_hours`. Time off does **not** cancel what is already booked: the answer lists those appointments under `still_booked`. Tell the user and ask what to do with each: move it (offer times from `find_free_times`) or cancel it. `remove_schedule_change` undoes one entry. The week that repeats is `set_working_hours`.
+**A day off, a holiday, a late evening.** `add_time_off` (whole day, or part of one with `start_time` and `end_time`; several days with `to_date`; the whole place when `staff_id` is left out) and `add_extra_hours`. Time off does **not** cancel what is already booked: the answer lists those appointments under `still_booked`. Tell the user and ask what to do with each: move it (offer times from `find_free_times`) or cancel it. Classes inside it come back under `classes_still_on`: hand each to someone else with `change_class` or cancel it with `cancel_class`, as the user says. `remove_schedule_change` undoes one entry. The week that repeats is `set_working_hours`.
 
 **Customers.** `get_customer` shows who they are, the team's private notes, the staff member they usually come to, their people and usual services, how often they came and how often they did not, and their appointments. Keep `notes` useful: read them first and add to them, since `update_customer` replaces the whole note. `flags` (vip, late, sensitive), a `follow_up` by a day, comments and photos are the team's own record: never repeat them to the customer. `list_customers` with `due: true` shows who is due back: invite them with `send_template` `book_again`.
 
@@ -52,11 +66,14 @@ A **visit is made of lines**: each service is one line with its own staff member
 
 ## Setup
 
-`set_professions`, `add_service`, `update_service`, `remove_service`, `add_staff`, `update_staff`, `remove_staff`, `set_working_hours`, `update_place` (opening hours, address, phone, booking rules, the deposit, automatic messages), `update_web_page`, `add_photo` and `remove_photo`.
+`list_business_types`, `add_usual_setup`, `save_room`, `remove_room`, `set_professions`, `add_service`, `update_service`, `remove_service`, `add_staff`, `update_staff`, `remove_staff`, `set_working_hours`, `update_place` (type of business, opening hours, address, phone, booking rules, booking questions, the deposit, automatic messages), `update_web_page`, `add_photo` and `remove_photo`.
 
+- **A new place, or a new type of business:** `list_business_types` finds the `kind` and shows what is usual for it. `add_usual_setup` adds those services, rooms, equipment and booking questions on top of what is there; nothing that is there changes. Its prices are only a start: read them out and ask the user to check them.
+- **Rooms and equipment:** `save_room` with a `quantity` (how many can be in use at once), then `room_ids` on each service that needs it. **A room customers book by itself:** `add_staff` with `is_room: true`, and `booked_as_a_room: true` on its service.
+- **A class:** `places` above 1 on the service, then `add_class` for its times. **At the customer:** `at_customer: true` and `travel_minutes`. **Customers may book weekly by themselves:** `customers_can_repeat_weekly: true`.
 - **Several fields of work under one roof:** `set_professions` with the whole list, then `update_service` `profession_id` for each service and `update_staff` `profession_ids` for each person. **A colour that sets:** `setting_time` on the service (`after_minutes` into it, for `minutes`). **A package:** `add_service` with `includes` (plain services, in order) and its own price.
 
-- Services, staff, opening hours and booking rules need an **owner**; `set_working_hours` and other people's time off need a **manager**; staff change only their own days. `error.not_allowed` means the person you work for has a lower role: say so and stop, do not retry.
+- Services, rooms, staff, opening hours and booking rules need an **owner**. Staff change their own days, their own classes and their own week (unless `staff_set_their_own_week` is off); anyone else's need a **manager**. `error.not_allowed` means the person you work for has a lower role: say so and stop, do not retry.
 - Change setup only when the user asks. Read `get_setup` first and give only what changes. Give names in both languages (`{"en": "...", "he": "..."}`) when you can.
 - Never invent a price or a length. Ask.
 - Prefer `active: false` to removing, and ask before you remove anything. A staff member who was ever booked cannot be removed.
@@ -66,12 +83,12 @@ A **visit is made of lines**: each service is one line with its own staff member
 ## Rules the backend enforces
 
 - **Statuses:** REQUESTED → BOOKED → DONE or NO_SHOW, and CANCELLED. TO_CLOSE is shown for a BOOKED appointment whose time has passed; it is not stored. Reschedule and cancel work on REQUESTED and BOOKED; complete and no-show on BOOKED; reopen on DONE, NO_SHOW and CANCELLED.
-- **A time fits** when every line has a staff member who works then, does the service, and has nothing else (with its pause) in the way. During a setting time that staff member can take someone else. Only `force` passes these, and only for the team.
+- **A time fits** when every line has a staff member who works then, does the service, and has nothing else (with its pause and any travel time) in the way, and when every room and piece of equipment it needs is free. A class fits only at its own times and while it has a place left. During a setting time that staff member can take someone else. Only `force` passes these, and only for the team.
 - **Closing:** `complete_appointment` works on the appointment's day or later; `mark_no_show` once its start time has passed (`error.too_early` otherwise).
 - **Working hours:** a staff member follows the place's opening hours or has their own week. Time off closes hours on a date; extra hours open them, even inside time off.
 - **The 24-hour WhatsApp window:** `send_message` (free text) works only within 24 hours of the customer's last message. `free_text` in `list_messages`, `list_conversations` and `get_customer` says whether it is open. Outside it, only `send_template` reaches them: `hello` (with the link to book), `book_again`, `reminder` (needs an appointment ahead), `after_visit` (thanks, with the link to book). Confirmations, changes and the automatic reminder are sent by the system.
 - **One customer per phone number** in a place (`error.phone_taken`): find them instead of adding them again.
-- **What the customer can do alone:** on their own page they book, move and cancel, up to the place's `cancel_hours` before the appointment. After that they have to write, and you can still do it for them.
+- **What the customer can do alone:** on their own page they book (also a class with places left), move and cancel, up to the place's `cancel_hours` before the appointment. After that they have to write, and you can still do it for them.
 - **Notes are internal:** an appointment's `note` and a customer's `notes` are never shown to the customer. `customer_note` is what the customer wrote when booking.
 - **Payments are a record.** `complete_appointment` and `take_deposit` write down what was taken; nothing is charged.
 - **Money** goes in and comes back in shekels (₪), e.g. `{ "shekels": 90, "text": "₪90" }`. **Dates** are `YYYY-MM-DD` and **times** `HH:mm` (24 hours) in the place's time zone; lengths are minutes. `today` and `time_now` come with most answers: work out "tomorrow" and "next Thursday" from them, not from your own clock.

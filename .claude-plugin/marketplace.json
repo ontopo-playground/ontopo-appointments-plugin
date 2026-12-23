@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "ontopo-appointments",
-      "description": "The Spots Appointments MCP server plus the front-desk skill: run a barber shop or a salon from the agent.",
+      "description": "The Spots Appointments MCP server plus the front-desk skill: run a place that works by appointment from the agent.",
       "source": "./",
       "category": "productivity"
     }

@@ -1,7 +1,7 @@
 {
   "name": "ontopo-appointments",
-  "version": "0.2.0",
-  "description": "Spots Appointments for Claude: the Appointments MCP server and a front-desk skill for running a barber shop, a salon or a similar place by text — the calendar, working hours and time off, booking and moving appointments, customers, WhatsApp conversations, closing the day and the place's setup.",
+  "version": "0.3.0",
+  "description": "Spots Appointments for Claude: the Appointments MCP server and a front-desk skill for running a place that works by appointment by text (beauty, wellness, clinics, fitness, pet care and more) — the calendar, working hours and time off, booking and moving appointments, classes, customers, WhatsApp conversations, closing the day and the place's setup.",
   "author": {
     "name": "Spots",
     "url": "https://ontopo.com"
