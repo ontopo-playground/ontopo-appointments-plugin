@@ -8,7 +8,7 @@ Tools that work in a place take `place_id` only when the person works in more th
 | --- | --- |
 | `list_places` | See where you can work: accounts, your role in each, and places with their ids, requests waiting and unread conversations. `search` finds one by name. |
 | `get_setup` | Read one place: details, `today` and `time_now`, `opening_hours` (by day: `sun` … `sat`, each a list of `"HH:mm-HH:mm"`), `booking_rules` (with `deposit` and `staff_set_their_own_week`), `automatic_messages`, `booking_questions` (id, text, `must_answer`), `rooms_and_equipment` (id, `kind`, `quantity`), `professions` (the fields of work: id, name), `services` (id, length, `profession`, `setting_time`, `package_of`, `places` when it is a class, the rooms it `needs`, `booked_as_a_room`, `at_customer`, `travel_minutes`, `customers_can_repeat_weekly`, pause after, price, active), `staff` (id, the `services` and `professions` they do, their hours, `customers_can_pick`, `is_room`, `is_you`) and `web_page`. |
-| `update_place` | Owner. Change `opening_hours` (days left out stay), `kind` (from `list_business_types`), `address`, `phone`, `booking_questions` (`[{id, text: {en, he}, must_answer}]`, the whole list, at most 6; `[]` asks nothing), and the booking rules: `staff_set_their_own_week`, `slot_minutes`, `min_notice_minutes`, `max_days_ahead`, `cancel_hours`, `auto_confirm`, `reminder_hours`, `deposit` (`{amount, from_customers_who_did_not_come_before, for_visits_of_minutes_or_longer?}` or `null`), and the messages the place sends by itself: `welcome_new_customer`, `reply_when_closed`, `invite_back_when_due`, `thanks_after_visit`. |
+| `update_place` | Owner. Change `opening_hours` (days left out stay), `kind` (from `list_business_types`), `address`, `phone`, `booking_questions` (`[{id, text: {en, he}, must_answer}]`, the whole list, at most 6; `[]` asks nothing), and the booking rules: `staff_set_their_own_week`, `slot_minutes`, `min_notice_minutes`, `max_days_ahead`, `cancel_hours`, `auto_confirm`, `request_hours` (how long a request holds its time without an answer; default 24, 0 holds it until the visit), `reminder_hours`, `deposit` (`{amount, from_customers_who_did_not_come_before, for_visits_of_minutes_or_longer?}` or `null`), and the messages the place sends by itself: `welcome_new_customer`, `reply_when_closed`, `invite_back_when_due`, `thanks_after_visit`, `tell_when_pass_ends` (a membership or pack is about to end or renew, or its last session was used). |
 | `list_business_types` | The types of business by category, each with how it usually books and its usual services. `search` narrows. Gives the `kind` for `update_place` and `add_usual_setup`. |
 | `add_usual_setup` | Owner. Adds the services, rooms, equipment and booking questions usual for the place's type, or for `kind` (which becomes its type). Changes nothing that is there. Its prices are only a start: have the user check them. |
 | `save_room` | Owner. Adds a room or a piece of equipment, or changes one with `room_id`: `name`, `kind` (`room` or `equipment`), `quantity` (how many can be in use at once), `active`. Then name it in `room_ids` of the services that need it. |
@@ -27,8 +27,9 @@ Tools that work in a place take `place_id` only when the person works in more th
 
 | Tool | Use it to |
 | --- | --- |
-| `get_today` | Start the day. `board`: each staff member's `state`, `now_with`, `next`, `free_from`, `visits`, `left`. `visits_today` in order, each with a `state`: `upcoming`, `late`, `arrived`, `in_progress`, `to_close`, `done`, `did_not_come`. Also `requests_to_answer`, `visits_to_close_from_earlier_days`, `customers_who_wrote`, `follow_ups`, `free_time_left`, `waiting_for_a_time_today`, `due_for_a_visit`, `classes_today` and `numbers`. |
+| `get_today` | Start the day. `board`: each staff member's `state`, `now_with`, `next`, `free_from`, `visits`, `left`. `visits_today` in order, each with a `state`: `upcoming`, `late`, `arrived`, `in_progress`, `to_close`, `done`, `did_not_come`. Also `requests_to_answer`, `visits_to_close_from_earlier_days`, `deposits_to_settle` (cancelled visits whose paid deposit nobody settled), the memberships and packs that were asked for, are owed or end soon, `customers_who_wrote`, `follow_ups`, `free_time_left`, `waiting_for_a_time_today`, `due_for_a_visit`, `classes_today` and `numbers`. |
 | `mark_arrived` | The customer walked in (a BOOKED appointment of today). `arrived: false` takes it back. Changes nothing else. |
+| `mark_coming` | The customer said they are coming to a BOOKED visit that is still ahead. `coming: false` takes it back. Nothing is sent; a new time clears it. |
 | `find_customer_visits` | `search` a name or a phone number: the matching customers with their visits ahead and their last one. The answer to "when is … coming?". |
 
 ## The calendar
@@ -62,15 +63,16 @@ To put someone in a class: `book_appointment` with its service, date and start t
 | --- | --- |
 | `list_appointments` | A page at a time, by `from`, `to`, `staff_id`, `customer_id`, `status`. `waiting: true` returns `requests_to_answer` and `visits_to_close` instead. Pass `next_cursor` back as `cursor`. |
 | `plan_visit` | How a visit would be placed at one `date` and `start_time`, without booking: `lines` (service, staff, from–to, `setting_minutes`), `staff_ids` to pass on, `fits`, and the `rule` in the way when it does not. `customer_id` tries their usual person first; `appointment_id` when moving one. |
-| `get_appointment` | One appointment in full, its `lines` (service, staff, `start_time`, `end_time`, `setting_time`), `arrived_at`, its customer (with `free_text`) and whether the customer can still change it alone. |
-| `book_appointment` | `customer_id` or `customer` `{name, phone, language?}`; `service_ids`, `date`, `start_time`. Optional `staff_id` (the person asked for: every line they do; left out, whoever is free), `staff_ids` (one per line, `null` for whoever is free), `duration_minutes`, `price`, `note`, `address` (for `at_customer`), `answers` (`[{id, text}]` to the `booking_questions`), `repeat` (`{times, every_weeks?}`: a series), `notify` (default true), `force`. Returns the appointment, `customer_told`, `series_dates` and `skipped` for a series, and `warnings` when forced. |
-| `reschedule_appointment` | Any of `date`, `start_time`, `staff_id`, `staff_ids`, `service_ids`, `duration_minutes`, `price`, `address`; `force`, `notify`. REQUESTED or BOOKED only. |
-| `cancel_appointment` | `reason` (internal), `notify`, `following: true` for every later visit of its series too. REQUESTED or BOOKED only. |
+| `get_appointment` | One appointment in full, its `lines` (service, staff, `start_time`, `end_time`, `setting_time`), `arrived_at`, `covered_by` (the membership or pack that covers it) and `left_to_pay`, its `deposit`, its customer (with `free_text`) and whether the customer can still change it alone. |
+| `book_appointment` | `customer_id` or `customer` `{name, phone, language?}`; `service_ids`, `date`, `start_time`. Optional `staff_id` (the person asked for: every line they do; left out, whoever is free), `staff_ids` (one per line, `null` for whoever is free), `duration_minutes`, `price`, `note`, `address` (for `at_customer`), `answers` (`[{id, text}]` to the `booking_questions`), `repeat` (`{times, every_weeks?}`: a series), `pass_id` (which membership or pack covers it; left out, the best one that fits; `null` for none), `notify` (default true), `force`. Returns the appointment, `customer_told`, `series_dates` and `skipped` for a series, and `warnings` when forced. |
+| `reschedule_appointment` | Any of `date`, `start_time`, `staff_id`, `staff_ids`, `service_ids`, `duration_minutes`, `price`, `address`; `force`, `notify`. REQUESTED or BOOKED only. `no_longer_covered` says when its membership or pack does not cover it any more. |
+| `cancel_appointment` | `reason` (internal), `notify`, `following: true` for every later visit of its series too. `deposit` (`KEPT` or `RETURNED`) when one was paid; left out, it waits for `settle_deposit`. `count_session: true` keeps the session of a membership or pack used; by default it goes back. REQUESTED or BOOKED only. |
 | `confirm_request` | REQUESTED → BOOKED; the customer gets the confirmation. |
-| `decline_request` | REQUESTED → CANCELLED; the customer is offered another time. |
+| `decline_request` | REQUESTED → CANCELLED; the customer is offered another time. `deposit` (`KEPT` or `RETURNED`) when one was paid. A request nobody answers ends by itself after `request_hours`, never one with a paid deposit. |
 | `take_deposit` | Records that the customer paid the deposit their own booking needed (`method`). The request is then confirmed with `confirm_request`. |
-| `complete_appointment` | BOOKED → DONE, on its day or later. `amount` (default the price; 0 for nothing taken), `method` CASH, CARD, TRANSFER or OTHER. |
-| `mark_no_show` | BOOKED → NO_SHOW, once the start time has passed. |
+| `settle_deposit` | What became of a paid deposit when the visit did not happen (CANCELLED or NO_SHOW): `how` `KEPT` or `RETURNED`. A record: it moves no money. Can be said again. Ask the user first. |
+| `complete_appointment` | BOOKED → DONE, on its day or later. `amount` taken now (default `left_to_pay`: the price less a paid deposit and what a membership or pack covers; 0 for nothing taken), `method` CASH, CARD, TRANSFER or OTHER, `pass_id` to use another membership or pack now, `null` for none. |
+| `mark_no_show` | BOOKED → NO_SHOW, once the start time has passed. A paid deposit is kept (`settle_deposit` can give it back) and a covered session stays used (`return_session` gives it back). |
 | `reopen_appointment` | DONE, NO_SHOW or CANCELLED → BOOKED; a recorded payment is removed. `force` when the time no longer fits. |
 | `set_appointment_note` | The team's note; empty removes it. |
 | `set_visit_details` | The `address` of a visit at the customer, or the customer's `answers`, when they were not given at booking. The address is remembered for their next visit. |
@@ -80,11 +82,29 @@ To put someone in a class: `book_appointment` with its service, date and start t
 | Tool | Notes |
 | --- | --- |
 | `list_customers` | A page at a time. `search` by name, phone (any form) or email; `upcoming: true` for those with a visit ahead; `due: true` for those whose usual gap between visits has passed with nothing booked. Each: next and last visit, visits, `did_not_come`, `spent`, unread messages. |
-| `get_customer` | Details, `notes`, `usual_staff`, `their_people` (every staff member they came to: visits, last visit, what for), `usual_staff_id`, `usual_services`, `book_again` (the last visit's `service_ids` and `staff_ids`, ready for `book_appointment`), numbers, flags and follow-up, `team_comments`, `photos`, `free_text`, `their_page_path` and their appointments, newest first. |
+| `get_customer` | Details, `notes`, `usual_staff`, `their_people` (every staff member they came to: visits, last visit, what for), `usual_staff_id`, `usual_services`, `book_again` (the last visit's `service_ids` and `staff_ids`, ready for `book_appointment`), numbers, `memberships_and_packs` (what they hold, what is left, until when, what is owed), flags and follow-up, `team_comments`, `photos`, `free_text`, `their_page_path` and their appointments, newest first. |
 | `create_customer` | `name`, `phone`; optional `email`, `language`, `notes`. One per phone number. |
 | `update_customer` | Any of the same, and `usual_staff_id` (`null` clears), `flags` (`vip`, `late`, `sensitive`; the whole set), `follow_up` (`{by_date, what}`, shows in `get_today`; `null` when done). `notes` replaces the whole note. |
 | `add_customer_comment`, `remove_customer_comment` | A comment on the customer's card, for the team only. |
 | `add_customer_photo`, `remove_customer_photo` | A photo on the card by https link (before and after, a colour). Team only. |
+
+## Memberships and session packs
+
+A session pack is a number of sessions paid ahead. A membership is paid for each period and may renew by itself. One that fits covers a booking by itself: `covered_by` and `left_to_pay` in the appointment. Payments are only recorded: ask how it was paid, and never say a card was charged.
+
+| Tool | Use it to |
+| --- | --- |
+| `list_plans` | See what the place sells: `kind`, `sessions`, `at_most_per_week`, `months`, `renews_by_itself`, what it covers, `price`, `on_web_page`, how many customers hold it. |
+| `save_plan` | Owner. Add one, or change one with `plan_id` (only what you give changes). `PACK` needs `name`, `sessions`, `price`; `months` makes it expire. `MEMBERSHIP` needs `name` and `price`; `months` is the period (default 1), `sessions` and `at_most_per_week` limit it. Also `service_ids` (`null`: every service), `on_web_page`, `once_per_customer`, `active`. Customers who hold it keep their terms. |
+| `remove_plan` | Owner. Take it off the list; customers who hold it keep it. `save_plan` with `active: false` only stops selling it. |
+| `list_passes` | See who holds one and what is left. `show`: `active` (default), `requests`, `needs_attention` (requests, owed, ending within a week) or `ended`. |
+| `sell_pass` | Sell a plan to a customer: `customer_id`, `plan_id`, `payment` (CASH, CARD, TRANSFER, OTHER, or LATER when it is still owed: ask, do not guess). Optional `price`, `start_date`, `sessions_used` (sold before, on paper), `cover_booked_visits` (default true), `notify`. `force` sells a once-per-customer plan again, only on the user's word. |
+| `answer_pass_request` | Answer a customer who asked to buy: `accept: true` with `payment`, or `accept: false`. They are told, unless `notify` is false. |
+| `take_pass_payment` | Record that what is owed was paid: one sold with LATER, or a new period. `method`, `amount` (default its price). |
+| `change_pass` | Manager. `add_sessions` (negative takes away), `last_day`, `renews`, `price` (from the next period), `on_hold_from` and `on_hold_until` (`null` ends the hold). Counts the visits ahead it no longer covers: they stay booked and are paid for as usual. |
+| `end_pass` | Manager. End it today; `refund` records what was given back and moves no money. Confirm with the user first. |
+| `use_pass` | Change what covers an open visit (REQUESTED or BOOKED): `pass_id`, or `null` for none. `can_use` lists the ones that would cover it. |
+| `return_session` | After a covered visit was CANCELLED or NO_SHOW: `returned: true` gives the session back, `false` counts it as used. |
 
 ## Ratings and the waiting list
 
@@ -120,6 +140,8 @@ Offered by the server only when it runs on the developer's machine. They act as 
 | `customer_send_message` | A message from the customer; opens the 24-hour window. |
 | `customer_find_times` | The times the customer is offered (grid, notice and how far ahead apply). |
 | `customer_book` | Books as the customer; REQUESTED when the place's `auto_confirm` is off. |
+| `customer_confirm` | Says "I am coming" to a BOOKED appointment that has not started. |
+| `customer_ask_for_pass` | Asks to buy a membership or pack that is on the web page; the place answers with `answer_pass_request`. |
 | `customer_cancel`, `customer_reschedule` | Until `cancel_hours` before the appointment. |
 | `customer_rate` | Rates a DONE visit as the customer: `stars`, `words`. |
 
@@ -140,6 +162,8 @@ Offered by the server only when it runs on the developer's machine. They act as 
 | `error.lines_mismatch` | `staff_ids` does not have one entry per line | `plan_visit` shows the lines; a package counts as its parts |
 | `error.invalid_processing` | A setting time that does not fit inside its service | `after_minutes` + `minutes` at most the length |
 | `error.wrong_status`, `error.too_early` | The appointment is not where the tool needs it | The answer carries `appointment_now` |
+| `error.pass_not_covering` | That membership or pack does not cover the visit | `can_use` from `use_pass`, or book with `pass_id: null` |
+| `error.plan_once` | The customer already had this once-per-customer plan | Tell the user; `force` in `sell_pass` only on their word |
 | `error.window_closed` | More than 24 hours since the customer wrote | `send_template` |
 | `error.phone_taken` | The customer is already on the list | `list_customers` with the phone |
 | `error.not_allowed` | The person's role does not allow it | Tell the user; do not retry |

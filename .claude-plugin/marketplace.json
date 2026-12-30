@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "ontopo-appointments",
-      "description": "The Spots Appointments MCP server plus the front-desk skill: run a place that works by appointment from the agent.",
+      "description": "The Spots Appointments MCP server plus the front-desk skill: run a place that works by appointment from the agent, with its calendar, customers, memberships and session packs.",
       "source": "./",
       "category": "productivity"
     }
