@@ -1,6 +1,6 @@
 # Spots Appointments plugin
 
-Run a place that works by appointment from your AI agent (beauty, wellness, clinics, therapy, fitness, tattoo studios, pet care): see the day, find a free time and book it, run classes, move or cancel an appointment, answer a customer's request, take a day off the calendar, look up a customer, sell a membership or a session pack and see what is left of it, answer WhatsApp messages, mark visits done and read the numbers. For an owner, the agent also sets up services, memberships and packs, rooms and equipment, staff, opening hours and booking rules. Payments are only recorded; no card is charged.
+Run a place that works by appointment from your AI agent (beauty, wellness, clinics, therapy, fitness, tattoo studios, pet care): see the day, find a free time and book it, book several people together, run classes, move or cancel an appointment, answer a customer's request, cover a sick day, offer a freed time to whoever waits, look up a customer, see which forms they signed, sell a membership or a session pack and see what is left of it, answer WhatsApp messages, mark visits done and read the numbers. For an owner, the agent also sets up services, memberships and packs, rooms and equipment, staff, opening hours, booking rules and forms to sign, and brings in a list of customers or services from a file. Payments are recorded, and paying online is simulated; no card is charged.
 
 The plugin bundles:
 
